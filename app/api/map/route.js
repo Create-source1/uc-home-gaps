@@ -17,6 +17,7 @@ who is one of:
 
 Rules:
 - Do not guess. If the input does not mention an area, use not_mentioned.
+- A general sentence like "I do small things myself" does not name any area. Only mark an area when the input names that job or a thing in it (a tap, the fan, the chimney, cabinets).
 - name: the person's name or description as written, else "".
 - One sentence can cover several areas. "Mukesh for anything electric and the water motor" means electric AND water_motor are both known_person Mukesh. "The diary has the chimney man and the RO man" means chimney AND ro are both known_person.
 - evidence: copy ONE continuous phrase exactly as typed (under 20 words). Do not join separate parts or use "...". If it came only from the photo, write "from photo: " and what the photo shows. Empty for not_mentioned.
