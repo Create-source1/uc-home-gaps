@@ -24,32 +24,38 @@ const THEMES = [
 ];
 
 const T13 = [
-  ["Uses UC for many jobs (\"one-stop shop\")", 43],
+  ["Uses Urban Company for many kinds of jobs (\"one-stop shop\")", 43],
   ["Went or would go elsewhere (only 4 say they actually did)", 40],
   ["Says they won't book again", 33],
-  ["Books again or uses regularly (13 past behaviour, 10 promises)", 23],
-  ["Misfiled (e.g. only \"highly recommended\")", 18],
+  ["Books again or uses it regularly (13 describe doing it, 10 only promise to)", 23],
+  ["Wrongly tagged (e.g. only \"highly recommended\")", 18],
   ["Unclear", 5],
-  ["Asks for a new service", 4],
-  ["Uses UC only as a backup", 4],
+  ["Asks for a new kind of service", 4],
+  ["Uses Urban Company only as a backup", 4],
 ];
 
 const STEPS = [
-  ["Collect", "Public reviews only. Play Store: 35,000 reviews in a file, 9,014 in scope (Jan 2025 to Nov 2026). App Store: 450 from Apple's public feed (India, about 6 weeks). Reddit: 28 items read by hand. No logged-in Urban Company pages or app scraping."],
-  ["Clean and protect", "Code removes reviews outside the scope and masks personal details before any AI sees the text."],
-  ["Sample by month", "Inside each of 23 months, reviews are shuffled at random. Sample A: 13 per month (299) for discovery. Sample B: the next 65 per month (1,495) for counting. No review is in both."],
-  ["Pass 1: open reading", "The AI lists what each Sample A review talks about, with no themes given. 299 reviews gave 464 topics."],
-  ["Codebook by a person", "A person grouped the topics into 14 themes plus \"no clear point\", then widened theme 13 after finding a gap while labelling the golden set."],
-  ["Pass 2: coding", "The AI tags every topic in Sample B, all App Store reviews and the golden set with a theme, sentiment and service category. Code checks every quote word for word and drops any it cannot find."],
-  ["Weight and compare", "Play Store shares are weighted by each month's real size, then compared with the App Store and against what a customer-side product could act on."],
-  ["Validate", "20 golden items labelled by hand before any AI output, plus repeat runs to test consistency. Then a person relabelled all 170 theme 13 rows by hand."],
+  ["Gather", "Public posts only. Play Store: 35,000 reviews in a file, of which 9,014 are in scope (Jan 2025 to Nov 2026). App Store: 450 reviews from Apple's public feed for India (about 6 weeks). Reddit: 28 posts from Indian city and household communities, read by hand. Nothing from logged-in Urban Company pages or the app."],
+  ["Clean and protect", "Code removes reviews outside the time range and hides personal details before any AI sees the text."],
+  ["Pick fair samples", "Inside each of the 23 months, reviews are shuffled at random. A discovery sample of 13 per month (299 reviews) is used to find themes. A separate counting sample of 65 per month (1,495 reviews) is used to measure them. No review is in both."],
 ];
 
-const SAMPLES = [
-  "Sample text written for this demo: The AC technician came on time and explained everything. Cooling is much better now.",
-  "Sample text written for this demo: Booking was cancelled 30 minutes before the slot and nobody called. Customer care is only a chatbot.",
-  "Sample text written for this demo: Too costly for a simple tap repair, next time I will call the local plumber.",
-  "Sample text written for this demo: I have used them for cleaning, pest control and the geyser. One app for all home needs.",
+const THEME_STEPS = [
+  ["First read, no themes given", "The AI lists what each review in the discovery sample talks about, in its own words, with a quote. 299 reviews gave 464 topics."],
+  ["A person builds the themes", "I grouped the 464 topics into 14 themes plus \"no clear point\". While hand-labelling the golden set, I found no theme for booking the same service again, so I widened one theme before any counting run."],
+  ["The AI tags everything", "Every review in the counting sample, all App Store reviews and the golden set are tagged with themes, sentiment and service category."],
+  ["Code checks the AI", "Every quote must appear word for word in the review, or that tag is dropped. Invalid themes are dropped too."],
+];
+
+const QUESTIONS = [
+  ["What do customers expect once a booking is complete?", "Reviews: real help when something is wrong (21% of reviews) and a fix that lasts (5.6% say the problem came back). Interviews: to see what was done, like Pixi's bucket of black water and Shah's technician explaining the fault."],
+  ["How do they decide a service is needed, and when?", "Interviews only: mostly when something breaks, or just before a festival or function. One flat put problems off for months; one family plans by a diary of dates. Reviews do not show this."],
+  ["Who or what do they turn to for the same or a different service?", "Interviews: a parent's long-time electrician, numbers in a diary or on appliance stickers, the society WhatsApp group, YouTube. Reviews: 40 mention going or wanting to go to a local person, another app or the brand's service."],
+  ["How do customers describe why they did or did not book again, in their own words?", "Only 56 of 1,494 reviews were found saying anything about it. Of the 73 that say they will leave or go elsewhere, 70 also describe something going wrong. Interviews, where nothing went wrong: \"It just didn't come up\" (Shah), \"Papa handles that\" (Rohan)."],
+  ["What do they do outside the app?", "Interviews: local providers, neighbours' recommendations, family members who decide about the house, and doing it themselves."],
+  ["What separates customers who return from those who do not?", "Interviews (6 people, directional): the two who returned had a reason Urban Company filled, like the same professional every time or a usual person who could not be reached. The four who did not had someone closer for the next need."],
+  ["How do patterns differ by category, city, household type and how they found Urban Company?", "Category, from reviews: job quality is the top theme in each of the four main service categories (cleaning, AC and appliances, salon, plumber and electrician and carpenter). City, household type and how they found Urban Company are not in reviews. The interviews hint at differences (families with one person who decides, versus people living alone or flatmates) but are too few to compare."],
+  ["What unmet needs emerge consistently?", "Customers do not know what else Urban Company does beyond their first job (4 of 6 interviews). Getting the same good professional again comes up in reviews (1.7%) and in interviews."],
 ];
 
 const pct = (x) => `${x.toFixed(1)}%`;
@@ -85,26 +91,26 @@ export default function Engine() {
 
   return (
     <main className="engine">
-      <p className="muted"><a href="/">← Ghar ki List (the MVP)</a></p>
-      <h1>Discovery engine: why customers don&apos;t come back</h1>
-      <p>An AI-assisted pipeline that reads public Urban Company reviews, finds what customers talk about, counts it fairly and checks itself against hand labels. Built for a product case on the share of customers who book again within 90 days. Code and prompts: <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub repository</a>.</p>
+      <p className="muted"><a href="/">← Ghar ki List (the MVP built from these findings)</a></p>
+      <h1>AI Discovery Engine</h1>
+      <p>This workflow analyses user feedback at scale to find out why Urban Company customers do or do not book another service within 90 days. It reads public reviews, finds the themes, counts them fairly, compares the opportunity areas and checks its own quality against labels I made by hand. Code and prompts: <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub repository</a>.</p>
 
       <div className="keybox">
-        <h2>What it found</h2>
+        <h2>Key insights</h2>
         <ol>
-          <li><strong>Reviews are about what went wrong in one booking, not about coming back.</strong> In open reading, only 1 of 464 topics was about booking again.</li>
-          <li><strong>The top themes are ones a customer-side product cannot fix:</strong> job quality, getting help, price, the pro&apos;s behaviour. Price and managing pros are off-limits in the brief.</li>
-          <li><strong>People who say they are leaving almost always describe something going wrong first.</strong> Only 4 of 40 &quot;going elsewhere&quot; reviews say they actually used someone else.</li>
-          <li><strong>So reviews cannot see the quiet customers who just drift away.</strong> The engine pointed the interviews there. In 6 interviews, 13 later home needs came up after a good first booking, and only 1 went to Urban Company.</li>
+          <li><strong>Reviews are about what went wrong in one booking, not about coming back.</strong> Only 56 of 1,494 reviews (about 4%) were found saying anything about booking again or not.</li>
+          <li><strong>The biggest themes are mostly ones a customer-side product cannot fix:</strong> job quality, getting help, price and the professional&apos;s behaviour. The brief rules out changing pricing or how professionals are managed.</li>
+          <li><strong>People who post that they are leaving almost always had something go wrong first:</strong> 70 of 73. Only 4 of 40 &quot;going elsewhere&quot; reviews say they actually used someone else.</li>
+          <li><strong>So reviews cannot see customers who simply never came back.</strong> The interviews looked there. After a good first booking, 13 more home needs came up, and only 1 went to Urban Company.</li>
         </ol>
       </div>
 
-      <h2>1. Try it</h2>
-      <p>Paste up to 10 reviews, one per line. The engine runs the same Pass 2 prompt and the same code checks as the full pipeline.</p>
+      <h2>1. Test the workflow</h2>
+      <p>Paste up to 10 reviews, one per line. They go through the same tagging prompt and the same code checks as the full run.</p>
       <label htmlFor="rv">Reviews (one per line)</label>
       <textarea id="rv" value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste reviews here, one per line" />
       <button className="secondary" onClick={() => setText(SAMPLES.join("\n"))}>Use sample text</button>
-      <button onClick={run} disabled={busy || !text.trim()}>{busy ? "Coding…" : "Run the engine"}</button>
+      <button onClick={run} disabled={busy || !text.trim()}>{busy ? "Tagging…" : "Run the engine"}</button>
       {err && <p className="err" role="alert">{err}</p>}
       {res && (
         <div aria-live="polite">
@@ -112,13 +118,13 @@ export default function Engine() {
             <div className="card" key={r.id}>
               <p className="muted">{r.id}: {r.text}</p>
               <table className="tbl">
-                <thead><tr><th>Theme</th><th>Sentiment</th><th>Category</th><th>Quote</th><th>Quote found in text?</th></tr></thead>
+                <thead><tr><th>Theme</th><th>Sentiment</th><th>Service category</th><th>Quote</th><th>Quote found in the review?</th></tr></thead>
                 <tbody>
                   {r.topics.map((t, i) => (
                     <tr key={i}>
                       <td>{t.theme}. {t.themeName}{!t.valid && " (invalid, dropped)"}</td>
                       <td>{t.sentiment}</td>
-                      <td>{t.category}</td>
+                      <td>{t.category.replace(/_/g, " ")}</td>
                       <td className="quote">{t.quote || "—"}</td>
                       <td>{t.quoteFound === null ? "n/a" : t.quoteFound ? "✓ Yes" : "✗ No (dropped)"}</td>
                     </tr>
@@ -130,56 +136,64 @@ export default function Engine() {
         </div>
       )}
 
-      <h2>2. How it works</h2>
-      <ol className="steps">
-        {STEPS.map(([h, b]) => <li key={h}><strong>{h}.</strong> {b}</li>)}
-      </ol>
+      <h2>2. How the workflow gathers and analyses data</h2>
+      <ol className="steps">{STEPS.map(([h, b]) => <li key={h}><strong>{h}.</strong> {b}</li>)}</ol>
 
-      <h2>3. Themes, counted and compared</h2>
-      <p className="muted">Share of reviews mentioning each theme. <span className="key play">Play Store</span>: 1,494 reviews, weighted by month. <span className="key app">App Store</span>: 450 reviews, about 6 weeks. A review can mention more than one theme. The engine under-counts second themes, so read these as &quot;at least&quot;.</p>
+      <h2>3. How themes are identified</h2>
+      <ol className="steps">{THEME_STEPS.map(([h, b]) => <li key={h}><strong>{h}.</strong> {b}</li>)}</ol>
+
+      <h2>4. How insights are generated: opportunity areas, quantified and compared</h2>
+      <p className="muted">Share of reviews that mention each theme. <span className="key play">Play Store</span>: 1,494 reviews, adjusted so each month counts as much as its real number of reviews. <span className="key app">App Store</span>: 450 reviews over about 6 weeks. One review can mention more than one theme. The AI misses some second themes, so read these as &quot;at least&quot;.</p>
       {THEMES.map((t) => (
         <div className="themeblock" key={t.n}>
-          <div className="themehead"><strong>{t.name}</strong><span className="act">Customer-side product can act? {t.act}</span></div>
+          <div className="themehead"><strong>{t.name}</strong><span className="act">Can a customer-side product act on it? {t.act}</span></div>
           <Bar value={t.play} max={max} label="Play Store" kind="play" />
           <Bar value={t.app} max={max} label="App Store" kind="app" />
         </div>
       ))}
-      <p className="muted">The two stores agree on the order of the main themes. &quot;Can act?&quot; is my own judgement against the brief&apos;s rules, used for the metric breakdown.</p>
+      <p className="muted">Both stores rank the main themes in the same order. &quot;Can act&quot; is my own judgement against the brief&apos;s rules.</p>
 
-      <h3>Theme 13, split by hand (170 Play Store reviews)</h3>
+      <h3>Reviews that talk about booking again, other jobs or going elsewhere (170, all read by hand)</h3>
       <table className="tbl">
         <thead><tr><th>What the review says</th><th>Reviews</th></tr></thead>
         <tbody>{T13.map(([a, b]) => <tr key={a}><td>{a}</td><td>{b}</td></tr>)}</tbody>
       </table>
 
-      <h2>4. How the two biases are handled</h2>
+      <h2>5. How the workflow accounts for both biases</h2>
       <div className="card">
-        <h3>Angry customers write more reviews</h3>
-        <p>In the Play Store file, 48.6% of reviews are 1-star and 36.4% are 5-star. The samples are drawn at random inside each month (not picked by rating), counts are weighted by month size, and positive themes are counted too. Reviews are used to show what goes wrong for those who post, not to estimate why most people leave.</p>
+        <h3>Public posts over-represent people who had a bad experience</h3>
+        <p>In the 9,014 in-scope Play Store reviews, 48.6% are 1-star and 36.4% are 5-star. So the samples are picked at random inside each month, not by rating; good experiences are counted as themes too; and the counts are adjusted by month size. Reviews are used to show what goes wrong for people who post, not to explain why most customers do not return.</p>
       </div>
       <div className="card">
-        <h3>Customers who quietly stop leave no trace</h3>
-        <p>No review can show them. They were reached through a survey (13 responses, 9 eligible) and 6 interviews with people whose first booking went well: 2 who booked again within 90 days and 4 who did not. Their later home needs went to a parent&apos;s electrician, a diary of numbers, a neighbour&apos;s recommendation or YouTube. Both groups are small and from my own network, so they are directional, not representative.</p>
+        <h3>Customers who simply never came back leave no trace</h3>
+        <p>No review can show them, so I reached them directly: a short survey (13 responses, 9 eligible) and 6 interviews with people whose first booking went well (2 booked again within 90 days, 4 did not). Their next home needs went to a parent&apos;s electrician, a diary of numbers, a neighbour&apos;s recommendation or YouTube. Both groups are small and from my own network, so they show a direction, not a measurement.</p>
       </div>
 
-      <h2>5. How good is it?</h2>
+      <h2>6. How I validated the quality of the insights</h2>
       <table className="tbl">
         <tbody>
-          <tr><th>Golden set (20 items labelled by hand before any AI output)</th><td>Main theme found in 18 of 20 (Play Store 13/14, App Store 3/3, Reddit 2/3). With 20 items the likely range is about 70% to 97%.</td></tr>
-          <tr><th>Exact same set of themes</th><td>9 of 20. It found 25 of my 35 labels: it gives fewer topics per review than a person.</td></tr>
-          <tr><th>Consistency</th><td>Three complete runs on the same 17 items scored 15, 15 and 16. The main theme holds; vague reviews and second themes change.</td></tr>
-          <tr><th>Invented quotes</th><td>Checked by code on every topic. Pass 1: all 458 quotes found. Sample B: 11 of 2,444 dropped. App Store: 2 of 688 dropped.</td></tr>
-          <tr><th>Where it fails</th><td>It rarely uses the smaller themes (felt cheated, cancelled, app errors). One golden review about feeling cheated was coded only as price.</td></tr>
-          <tr><th>Model</th><td>Gemini 3.5 Flash Lite, temperature 0, free tier. Busy-server errors were retried; no review was lost.</td></tr>
+          <tr><th>Golden set: 20 items I labelled by hand before seeing any AI output</th><td>The AI found my main theme in 18 of 20 (Play Store 13 of 14, App Store 3 of 3, Reddit 2 of 3). With only 20 items, the true rate is likely between about 70% and 97%.</td></tr>
+          <tr><th>Full agreement</th><td>Exactly the same themes as mine in 9 of 20. It found 25 of my 35 labels, because it gives fewer themes per review than a person does.</td></tr>
+          <tr><th>Same answer each time?</th><td>Three full runs on the same 17 items scored 15, 15 and 16. The main theme holds; vague reviews and second themes can change.</td></tr>
+          <tr><th>Made-up quotes</th><td>Checked by code on every tag. First read: all 458 quotes found. Counting sample: 11 of 2,444 tags dropped. App Store: 2 of 688 dropped.</td></tr>
+          <tr><th>Where it fails</th><td>In the golden set it rarely used the smaller themes (felt cheated, cancelled, app errors). One post about feeling cheated was tagged only as price.</td></tr>
+          <tr><th>Corrected by a person</th><td>I relabelled all 170 &quot;booking again or going elsewhere&quot; reviews by hand and changed the AI-assisted draft on 77 of them.</td></tr>
+          <tr><th>AI model</th><td>Gemini 3.5 Flash Lite on the free tier, set to give the most consistent answer. Busy-server errors were retried; 1 of 1,495 counting-sample reviews was still missed.</td></tr>
         </tbody>
       </table>
 
-      <h2>6. Limits</h2>
+      <h2>7. The brief&apos;s questions: what the engine could and could not answer</h2>
+      <table className="tbl">
+        <thead><tr><th>Question</th><th>What we found, and from where</th></tr></thead>
+        <tbody>{QUESTIONS.map(([q, a]) => <tr key={q}><th>{q}</th><td>{a}</td></tr>)}</tbody>
+      </table>
+
+      <h2>8. Limits</h2>
       <ul>
-        <li>Mostly Play Store. App Store covers about 6 weeks. Reddit (28 items) was read by hand, not coded.</li>
+        <li>Mostly Play Store. The App Store covers about 6 weeks. Reddit (28 posts) was read by hand, not tagged by the AI.</li>
         <li>YouTube comments, Trustpilot and other complaint sites were not collected.</li>
-        <li>Reviews cannot show city, household type or how the customer found Urban Company.</li>
-        <li>Reviews almost never say why someone did or did not book again. Interviews carry that question.</li>
+        <li>60% of reviews do not say which service they are about, so category comparisons rest on the other 40%.</li>
+        <li>The interviews and survey are small and from my own network.</li>
       </ul>
 
       <footer>Student project. Not made by or linked to Urban Company. Code: <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub repository</a>. Prototype built from these findings: <a href="/">Ghar ki List</a>.</footer>
