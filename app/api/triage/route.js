@@ -19,9 +19,9 @@ You have tools. Call ONE tool per turn, then decide.
 The safety check has already run and its result is given to you. If it says stop_now, answer safety_now at once.
 
 How to choose:
-1. Small, safe fix with a guide -> diy (only if diy_guide returned a guide with safe_to_diy true).
-2. The household has a known person, caretaker or landlord for this -> your_person. Respect that relationship.
-3. Nobody, or their person is not reachable -> check uc_catalogue. If listed -> uc_listed. If not listed or unknown -> pro_not_listed.
+1. If household_list says "self" (they do it themselves), or the problem sounds small, call diy_guide first. Small, safe fix with a guide -> diy (only if diy_guide returned a guide with safe_to_diy true).
+2. The household has a known_person, landlord_or_caretaker for this -> your_person. Respect that relationship. Never answer your_person when household_list says self, nobody or not_mentioned.
+3. Nobody, not mentioned, or their person is not reachable -> you MUST call uc_catalogue before answering. If listed -> uc_listed. If not listed or unknown -> pro_not_listed.
 4. Nothing is wrong yet, or it can wait -> watch, with what to watch for.
 
 Each turn return JSON, either
@@ -76,15 +76,33 @@ export async function POST(req) {
     // Guardrails in code, so the AI cannot overrule them.
     const guards = [];
     const called = (t) => trace.filter((x) => x.tool === t);
+    const fixWhy = (txt) => { answer.why = txt; answer.what_to_say = ""; };
+    const hh = (household || []).find((h) => h.area === area);
     if (safety.level === "stop_now" && answer.route !== "safety_now") { guards.push("Safety words found, so the answer was changed to safety first."); answer.route = "safety_now"; answer.why = safety.advice; }
-    if (answer.route === "diy" && !called("diy_guide").some((x) => x.result.found && x.result.safe_to_diy)) { guards.push("No safe guide was found, so 'do it yourself' was withdrawn."); answer.route = "pro_not_listed"; }
-    if (answer.route === "uc_listed" && !called("uc_catalogue").some((x) => x.result.loaded && x.result.listed?.length)) { guards.push("Urban Company's public list did not show this, so 'Urban Company lists it' was withdrawn."); answer.route = "pro_not_listed"; }
+    if (answer.route === "your_person" && (!hh || !["known_person", "landlord_or_caretaker"].includes(hh.who)) && !called("household_list").some((x) => ["known_person", "landlord_or_caretaker"].includes(x.result.who))) {
+      guards.push("Your list has no usual person for this, so 'call your usual person' was withdrawn.");
+      const d = diyLookup(problem);
+      if (d && !d.notDIY) { trace.push({ tool: "diy_guide", input: problem, result: { found: true, id: d.id, title: d.title, safe_to_diy: true }, auto: true }); answer.route = "diy"; fixWhy("This looks like a small fix you can do yourself."); }
+      else answer.route = "pro_not_listed";
+    }
+    if (answer.route === "diy" && !called("diy_guide").some((x) => x.result.found && x.result.safe_to_diy)) { guards.push("No safe guide was found, so 'do it yourself' was withdrawn."); answer.route = "pro_not_listed"; fixWhy("This needs someone who knows the work. It is not a safe do-it-yourself job."); }
+    // Before any "needs a professional" answer, the catalogue must have been checked. If the AI skipped it, the code checks.
+    if (["uc_listed", "pro_not_listed"].includes(answer.route) && !called("uc_catalogue").some((x) => x.result.loaded)) {
+      const q = area ? `${area} ${problem}` : problem;
+      const r = lookup({ area: area || undefined, query: area ? undefined : problem });
+      trace.push({ tool: "uc_catalogue", input: q, result: { loaded: r.loaded, listed: r.listed.map((x) => `${x.category}: ${x.service}`), not_listed: r.notListed.map((x) => x.service) }, auto: true });
+      guards.push("The AI did not check Urban Company's list, so the app checked it.");
+    }
+    const lastCat = called("uc_catalogue").at(-1);
+    const catListed = !!(lastCat && lastCat.result.loaded && lastCat.result.listed?.length);
+    if (answer.route === "uc_listed" && !catListed) { guards.push("Urban Company's public list did not show this, so 'Urban Company lists it' was withdrawn."); answer.route = "pro_not_listed"; fixWhy("You have no one for this, and Urban Company's public list (as checked) does not show it. Ask family or neighbours for someone they trust."); }
+    else if (answer.route === "pro_not_listed" && catListed && (!hh || ["nobody", "not_mentioned"].includes(hh.who))) { guards.push("Urban Company's public list does show this, so the answer was changed to say so."); answer.route = "uc_listed"; fixWhy("You have no one for this, and Urban Company's public list shows it. You could also ask family or neighbours."); }
 
     let guide = null;
     if (answer.route === "diy") { const d = diyLookup(called("diy_guide").at(-1)?.input || problem); guide = d; }
     if (answer.route === "safety_now") guide = null;
     const lastUC = called("uc_catalogue").at(-1);
-    const uc = answer.route === "uc_listed" && lastUC ? lookup({ query: String(lastUC.input) }) : null;
+    const uc = answer.route === "uc_listed" && lastUC ? (lastUC.auto && area ? lookup({ area }) : lookup({ query: String(lastUC.input) })) : null;
 
     return Response.json({ route: answer.route, why: answer.why, what_to_say: answer.what_to_say || "", safety, guide, uc, trace, guards });
   } catch (e) {

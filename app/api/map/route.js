@@ -18,10 +18,18 @@ who is one of:
 Rules:
 - Do not guess. If the input does not mention an area, use not_mentioned.
 - name: the person's name or description as written, else "".
-- evidence: copy the exact words from the typed input that show this (under 20 words). If it came only from the photo, write "from photo: " and what the photo shows. Empty for not_mentioned.
+- One sentence can cover several areas. "Mukesh for anything electric and the water motor" means electric AND water_motor are both known_person Mukesh. "The diary has the chimney man and the RO man" means chimney AND ro are both known_person.
+- evidence: copy ONE continuous phrase exactly as typed (under 20 words). Do not join separate parts or use "...". If it came only from the photo, write "from photo: " and what the photo shows. Empty for not_mentioned.
 Return JSON: {"areas":[{"area":"<id>","who":"<one of the five>","name":"","evidence":""}]}`;
 
-const norm = (s) => (s || "").toLowerCase().replace(/\s+/g, " ").trim();
+const toks = (s) => (s || "").toLowerCase().replace(/[^\p{L}\p{N} ]/gu, " ").split(/\s+/).filter(Boolean);
+// The evidence must come from what the user typed: at least 80% of its words must appear there.
+function inInput(evidence, text) {
+  const have = new Set(toks(text));
+  const w = toks(evidence);
+  if (!w.length) return false;
+  return w.filter((x) => have.has(x)).length / w.length >= 0.8;
+}
 
 export async function POST(req) {
   try {
@@ -40,7 +48,7 @@ export async function POST(req) {
       let evidence = m.evidence || "";
       let checked = true;
       // Code check: typed evidence must really be in what the user typed.
-      if (evidence && !evidence.startsWith("from photo") && !norm(text).includes(norm(evidence))) checked = false;
+      if (evidence && !evidence.startsWith("from photo") && !inInput(evidence, text)) checked = false;
       if (who !== "not_mentioned" && !evidence) checked = false;
       if (!checked) { who = "not_mentioned"; evidence = ""; }
       const gap = who === "nobody" || who === "not_mentioned";

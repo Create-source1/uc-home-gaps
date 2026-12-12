@@ -31,44 +31,44 @@ async function shrinkImage(file) {
 function summary(areas, lang) {
   const L = (a) => (lang === "hi" ? areaById[a.area].hi : areaById[a.area].en);
   const covered = areas.filter((a) => !a.gap);
-  const gaps = areas.filter((a) => a.gap);
+  const nobody = areas.filter((a) => a.who === "nobody");
+  const unsaid = areas.filter((a) => a.who === "not_mentioned");
   const lines = [];
-  if (lang === "hi") {
-    lines.push("हमारे घर की लिस्ट:");
-    covered.forEach((a) => lines.push(`✓ ${L(a)}: ${a.name || WHO[a.who].hi}`));
-    if (gaps.length) {
-      lines.push("", "इनके लिए अभी कोई नहीं है:");
-      gaps.forEach((a) => lines.push(`○ ${L(a)}${a.uc?.listed?.length ? " (Urban Company की वेबसाइट पर है)" : ""}`));
-    }
-  } else {
-    lines.push("Our home list:");
-    covered.forEach((a) => lines.push(`✓ ${L(a)}: ${a.name || WHO[a.who].en}`));
-    if (gaps.length) {
-      lines.push("", "No one yet for:");
-      gaps.forEach((a) => lines.push(`○ ${L(a)}${a.uc?.listed?.length ? " (listed on Urban Company's website)" : ""}`));
-    }
+  const hi = lang === "hi";
+  lines.push(hi ? "हमारे घर की लिस्ट:" : "Our home list:");
+  covered.forEach((a) => lines.push(`✓ ${L(a)}: ${a.name || WHO[a.who][lang]}`));
+  if (nobody.length) {
+    lines.push("", hi ? "इनके लिए अभी कोई नहीं है:" : "No one yet for:");
+    nobody.forEach((a) => lines.push(`○ ${L(a)}${a.uc?.listed?.length ? (hi ? " (Urban Company की वेबसाइट पर है)" : " (listed on Urban Company's website)") : ""}`));
+  }
+  if (unsaid.length) {
+    lines.push("", hi ? "इनके बारे में अभी तय नहीं:" : "Not decided yet:");
+    lines.push(unsaid.map(L).join(", "));
   }
   return lines.join("\n");
 }
 
-function UCBlock({ uc }) {
+function UCBlock({ uc, city }) {
   if (!uc) return null;
+  const other = city && city.trim() && !/^pune$/i.test(city.trim());
+  const cityNote = other ? <p className="muted">This list was checked for Pune. Services may differ in {city.trim()}, so check the app for your city.</p> : null;
   if (!uc.loaded) return <p className="muted">Urban Company check: the service list has not been added yet.</p>;
   if (uc.listed.length) {
     const r = uc.listed[0];
     return (
-      <p>
+      <><p>
         <strong>On Urban Company&apos;s public pages:</strong> {uc.listed.map((x) => x.service).join(", ")}.{" "}
         <span className="muted">({r.city || "city not noted"}, checked {r.checked}) </span>
         {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer">See the public page<span className="muted"> (opens Urban Company&apos;s website)</span></a>}
       </p>
+      {cityNote}</>
     );
   }
   if (uc.notListed.length) return <p><strong>Not found on Urban Company&apos;s public pages</strong> when checked. <span className="muted">Ask around, or check the app for your city.</span></p>;
   return <p className="muted">Not in the checked list of Urban Company&apos;s public pages.</p>;
 }
 
-function Triage({ area, household, onLog }) {
+function Triage({ area, household, onLog, city }) {
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   const [res, setRes] = useState(null);
@@ -82,7 +82,7 @@ function Triage({ area, household, onLog }) {
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Something went wrong");
       setRes(j);
-      onLog({ type: "triage", at: new Date().toISOString(), area, problem: scrub(problem), route: j.route, tools: j.trace.map((t) => t.tool), guards: j.guards });
+      onLog({ type: "triage", at: new Date().toISOString(), area, problem: scrub(problem), route: j.route, tools: j.trace.map((t) => t.auto ? t.tool + " (app)" : t.tool), guards: j.guards });
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   }
 
@@ -109,14 +109,14 @@ function Triage({ area, household, onLog }) {
               <p><strong>Stop and get help if:</strong> {res.guide.stop.replace(/^Stop and call someone if /, "")}</p>
             </div>
           )}
-          {res.uc && <UCBlock uc={res.uc} />}
+          {res.uc && <UCBlock uc={res.uc} city={city} />}
           {res.what_to_say && (
             <p><strong>Something you could say or send (you send it, not this app):</strong><br /><span className="quote">“{res.what_to_say}”</span>{" "}
               <button className="secondary" onClick={() => navigator.clipboard?.writeText(res.what_to_say)}>Copy</button></p>
           )}
           <details>
             <summary>How I decided</summary>
-            <ol>{res.trace.map((t, i) => <li key={i}><code>{t.tool}</code>{t.tool !== "safety_check" ? ` ("${t.input}")` : ""}: {JSON.stringify(t.result)}</li>)}</ol>
+            <ol>{res.trace.map((t, i) => <li key={i}><code>{t.tool}</code>{t.auto ? " (checked by the app, not the AI)" : ""}{t.tool !== "safety_check" ? ` ("${t.input}")` : ""}: {JSON.stringify(t.result)}</li>)}</ol>
             {res.guards.length > 0 && <p className="muted">Safety rules applied: {res.guards.join(" ")}</p>}
           </details>
           <fieldset className="card">
@@ -167,13 +167,14 @@ export default function Home() {
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Something went wrong");
       setMap(j.areas); safeSet("ghar_map", j.areas);
-      addLog({ type: "map", at: new Date().toISOString(), covered: j.areas.filter((a) => !a.gap).length, gaps: j.areas.filter((a) => a.gap).length, photo: !!image });
+      addLog({ type: "map", at: new Date().toISOString(), covered: j.areas.filter((a) => !a.gap).length, nobody: j.areas.filter((a) => a.who === "nobody").length, not_mentioned: j.areas.filter((a) => a.who === "not_mentioned").length, photo: !!image });
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   }
 
   const household = (map || []).map(({ area, who, name }) => ({ area, who, name }));
   const covered = (map || []).filter((a) => !a.gap);
-  const gaps = (map || []).filter((a) => a.gap);
+  const nobody = (map || []).filter((a) => a.who === "nobody");
+  const unsaid = (map || []).filter((a) => a.who === "not_mentioned");
 
   return (
     <main>
@@ -196,22 +197,32 @@ export default function Home() {
       {map && (
         <>
           <h2>2. Your home map</h2>
-          <p className="muted">{covered.length} jobs have someone. {gaps.length} have no one yet or were not mentioned. Where you already have someone, keep them.</p>
-          {[...covered, ...gaps].map((a) => (
+          <p className="muted">{covered.length} jobs have someone. {nobody.length} have no one. {unsaid.length} you did not mention. Where you already have someone, keep them.</p>
+          {[...covered, ...nobody].map((a) => (
             <div className="card" key={a.area}>
               <div className="row" style={{ justifyContent: "space-between" }}>
                 <h3>{areaById[a.area].en}</h3>
-                <span className={`tag ${a.gap ? "gap" : "covered"}`}>{a.gap ? "○ Gap" : "✓ Covered"}</span>
+                <span className={`tag ${a.gap ? "gap" : "covered"}`}>{a.gap ? "○ No one yet" : "✓ Covered"}</span>
               </div>
               <p><strong>{WHO[a.who].en}</strong>{a.name ? `: ${a.name}` : ""}</p>
               {a.evidence && <p className="quote">You said: “{a.evidence}”</p>}
-              {a.gap && <UCBlock uc={a.uc} />}
+              {a.gap && <UCBlock uc={a.uc} city={city} />}
               <button className="secondary" aria-expanded={open === a.area} onClick={() => setOpen(open === a.area ? "" : a.area)}>
                 {open === a.area ? "Close" : "Something's wrong with this"}
               </button>
-              {open === a.area && <Triage area={a.area} household={household} onLog={addLog} />}
+              {open === a.area && <Triage area={a.area} household={household} onLog={addLog} city={city} />}
             </div>
           ))}
+          {unsaid.length > 0 && (
+            <div className="card">
+              <h3>You did not mention these</h3>
+              <p className="muted">Add who you call for them above, or open one when something goes wrong.</p>
+              {unsaid.map((a) => (
+                <button key={a.area} className="secondary" aria-expanded={open === a.area} onClick={() => setOpen(open === a.area ? "" : a.area)}>{areaById[a.area].en}</button>
+              ))}
+              {unsaid.some((a) => a.area === open) && <Triage area={open} household={household} onLog={addLog} city={city} />}
+            </div>
+          )}
 
           <h2>3. Share your list with your family</h2>
           <p className="muted">Copy it and send it yourself, for example to the family WhatsApp group.</p>
@@ -223,7 +234,7 @@ export default function Home() {
       )}
 
       <h2>{map ? "4." : "2."} Something broke? (works without a map too)</h2>
-      <Triage area="" household={household} onLog={addLog} />
+      <Triage area="" household={household} onLog={addLog} city={city} />
 
       <details>
         <summary>For testers: copy my test log</summary>
