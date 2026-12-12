@@ -249,7 +249,7 @@ export default function Home() {
         <button className="secondary" onClick={() => { setLog([]); safeSet("ghar_log", []); setMap(null); safeSet("ghar_map", null); safeSet("ghar_text", ""); safeSet("ghar_city", ""); setText(""); setCity(""); setRestored(false); }}>Clear everything</button>
       </details>
 
-      <footer>Urban Company&apos;s service list here was copied by hand from its public website, with the date checked. Answers come from an AI model and simple safety rules. When in doubt, ask someone you trust.</footer>
+      <footer><a href="/engine">How the research behind this was done: the discovery engine</a><br />Urban Company&apos;s service list here was copied by hand from its public website, with the date checked. Answers come from an AI model and simple safety rules. When in doubt, ask someone you trust.</footer>
     </main>
   );
 }
