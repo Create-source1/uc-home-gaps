@@ -48,14 +48,21 @@ const THEME_STEPS = [
 ];
 
 const QUESTIONS = [
-  ["What do customers expect once a booking is complete?", "Reviews: real help when something is wrong (21% of reviews) and a fix that lasts (5.6% say the problem came back). Interviews: to see what was done, like Pixi's bucket of black water and Shah's technician explaining the fault."],
+  ["What do customers expect once a booking is complete?", "Reviews: real help when something is wrong (21% of reviews) and a fix that lasts (5.6% say the problem came back). Interviews: to see what was done, like being shown the dirty water from an AC wash, or having the fault explained."],
   ["How do they decide a service is needed, and when?", "Interviews only: mostly when something breaks, or just before a festival or function. One flat put problems off for months; one family plans by a diary of dates. Reviews do not show this."],
   ["Who or what do they turn to for the same or a different service?", "Interviews: a parent's long-time electrician, numbers in a diary or on appliance stickers, the society WhatsApp group, YouTube. Reviews: 40 mention going or wanting to go to a local person, another app or the brand's service."],
-  ["How do customers describe why they did or did not book again, in their own words?", "Only 56 of 1,494 reviews were found saying anything about it. Of the 73 that say they will leave or go elsewhere, 70 also describe something going wrong. Interviews, where nothing went wrong: \"It just didn't come up\" (Shah), \"Papa handles that\" (Rohan)."],
+  ["How do customers describe why they did or did not book again, in their own words?", "Only 56 of 1,494 reviews were found saying anything about it. Of the 73 that say they will leave or go elsewhere, 70 also describe something going wrong. In the interviews, where nothing went wrong: \"It just didn't come up\" and, about the house, \"Papa handles that\"."],
   ["What do they do outside the app?", "Interviews: local providers, neighbours' recommendations, family members who decide about the house, and doing it themselves."],
   ["What separates customers who return from those who do not?", "Interviews (6 people, directional): the two who returned had a reason Urban Company filled, like the same professional every time or a usual person who could not be reached. The four who did not had someone closer for the next need."],
   ["How do patterns differ by category, city, household type and how they found Urban Company?", "Category, from reviews: job quality is the top theme in each of the four main service categories (cleaning, AC and appliances, salon, plumber and electrician and carpenter). City, household type and how they found Urban Company are not in reviews. The interviews hint at differences (families with one person who decides, versus people living alone or flatmates) but are too few to compare."],
   ["What unmet needs emerge consistently?", "Customers do not know what else Urban Company does beyond their first job (4 of 6 interviews). Getting the same good professional again comes up in reviews (1.7%) and in interviews."],
+];
+
+const SAMPLES = [
+  "Sample text written for this demo: The AC technician came on time and explained everything. Cooling is much better now.",
+  "Sample text written for this demo: Booking was cancelled 30 minutes before the slot and nobody called. Customer care is only a chatbot.",
+  "Sample text written for this demo: Too costly for a simple tap repair, next time I will call the local plumber.",
+  "Sample text written for this demo: I have used them for cleaning, pest control and the geyser. One app for all home needs.",
 ];
 
 const pct = (x) => `${x.toFixed(1)}%`;
@@ -143,15 +150,15 @@ export default function Engine() {
       <ol className="steps">{THEME_STEPS.map(([h, b]) => <li key={h}><strong>{h}.</strong> {b}</li>)}</ol>
 
       <h2>4. How insights are generated: opportunity areas, quantified and compared</h2>
-      <p className="muted">Share of reviews that mention each theme. <span className="key play">Play Store</span>: 1,494 reviews, adjusted so each month counts as much as its real number of reviews. <span className="key app">App Store</span>: 450 reviews over about 6 weeks. One review can mention more than one theme. The AI misses some second themes, so read these as &quot;at least&quot;.</p>
+      <p className="muted">Share of reviews that mention each theme. <span className="key play">Play Store</span>: 1,494 reviews, adjusted so each month counts as much as its real number of reviews. <span className="key app">App Store</span>: 450 reviews over about 6 weeks. One review can mention more than one theme. The AI misses some second themes, so read these as &quot;at least&quot;. <strong>Can act</strong> is my judgement of whether a product on the customer&apos;s side could do anything about the theme, within the brief&apos;s rules.</p>
       {THEMES.map((t) => (
         <div className="themeblock" key={t.n}>
-          <div className="themehead"><strong>{t.name}</strong><span className="act">Can a customer-side product act on it? {t.act}</span></div>
+          <div className="themehead"><strong>{t.name}</strong><span className="act">Can act: {t.act}</span></div>
           <Bar value={t.play} max={max} label="Play Store" kind="play" />
           <Bar value={t.app} max={max} label="App Store" kind="app" />
         </div>
       ))}
-      <p className="muted">Both stores rank the main themes in the same order. &quot;Can act&quot; is my own judgement against the brief&apos;s rules.</p>
+      <p className="muted">Both stores rank the main themes in the same order.</p>
 
       <h3>Reviews that talk about booking again, other jobs or going elsewhere (170, all read by hand)</h3>
       <table className="tbl">
@@ -178,7 +185,7 @@ export default function Engine() {
           <tr><th>Made-up quotes</th><td>Checked by code on every tag. First read: all 458 quotes found. Counting sample: 11 of 2,444 tags dropped. App Store: 2 of 688 dropped.</td></tr>
           <tr><th>Where it fails</th><td>In the golden set it rarely used the smaller themes (felt cheated, cancelled, app errors). One post about feeling cheated was tagged only as price.</td></tr>
           <tr><th>Corrected by a person</th><td>I relabelled all 170 &quot;booking again or going elsewhere&quot; reviews by hand and changed the AI-assisted draft on 77 of them.</td></tr>
-          <tr><th>AI model</th><td>Gemini 3.5 Flash Lite on the free tier, set to give the most consistent answer. Busy-server errors were retried; 1 of 1,495 counting-sample reviews was still missed.</td></tr>
+          <tr><th>AI model</th><td>Gemini 3.5 Flash Lite (free tier). After retries for busy-server errors, 1 of 1,495 counting-sample reviews was still missed.</td></tr>
         </tbody>
       </table>
 
