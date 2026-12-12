@@ -151,8 +151,13 @@ export default function Home() {
   const [open, setOpen] = useState("");
   const [lang, setLang] = useState("en");
   const [log, setLog] = useState([]);
+  const [restored, setRestored] = useState(false);
 
-  useEffect(() => { const m = safeGet("ghar_map"); if (m) setMap(m); setLog(safeGet("ghar_log") || []); }, []);
+  useEffect(() => {
+    const m = safeGet("ghar_map");
+    if (m) { setMap(m); setRestored(true); setText(safeGet("ghar_text") || ""); setCity(safeGet("ghar_city") || ""); }
+    setLog(safeGet("ghar_log") || []);
+  }, []);
   const addLog = (e) => setLog((l) => { const n = [...l, e]; safeSet("ghar_log", n); return n; });
 
   async function pickImage(e) {
@@ -166,7 +171,7 @@ export default function Home() {
       const r = await fetch("/api/map", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: scrub(text), image, city }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Something went wrong");
-      setMap(j.areas); safeSet("ghar_map", j.areas);
+      setMap(j.areas); safeSet("ghar_map", j.areas); safeSet("ghar_text", scrub(text)); safeSet("ghar_city", city); setRestored(false);
       addLog({ type: "map", at: new Date().toISOString(), covered: j.areas.filter((a) => !a.gap).length, nobody: j.areas.filter((a) => a.who === "nobody").length, not_mentioned: j.areas.filter((a) => a.who === "not_mentioned").length, photo: !!image });
     } catch (e) { setErr(e.message); } finally { setBusy(false); }
   }
@@ -197,6 +202,7 @@ export default function Home() {
       {map && (
         <>
           <h2>2. Your home map</h2>
+          {restored && <p className="note">This is the map you saved on this phone last time. Change what you wrote above and press &quot;Make my home map&quot; to redo it, or use &quot;Clear everything&quot; at the bottom.</p>}
           <p className="muted">{covered.length} jobs have someone. {nobody.length} have no one. {unsaid.length} you did not mention. Where you already have someone, keep them.</p>
           {[...covered, ...nobody].map((a) => (
             <div className="card" key={a.area}>
@@ -240,7 +246,7 @@ export default function Home() {
         <summary>For testers: copy my test log</summary>
         <p className="muted">This stays on your phone until you copy it. It holds what you typed (with numbers removed), what the app answered, and your feedback.</p>
         <button className="secondary" onClick={() => navigator.clipboard?.writeText(JSON.stringify(log, null, 1))}>Copy test log ({log.length} entries)</button>
-        <button className="secondary" onClick={() => { setLog([]); safeSet("ghar_log", []); setMap(null); safeSet("ghar_map", null); }}>Clear everything</button>
+        <button className="secondary" onClick={() => { setLog([]); safeSet("ghar_log", []); setMap(null); safeSet("ghar_map", null); safeSet("ghar_text", ""); safeSet("ghar_city", ""); setText(""); setCity(""); setRestored(false); }}>Clear everything</button>
       </details>
 
       <footer>Urban Company&apos;s service list here was copied by hand from its public website, with the date checked. Answers come from an AI model and simple safety rules. When in doubt, ask someone you trust.</footer>
