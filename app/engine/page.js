@@ -35,7 +35,7 @@ const T13 = [
 ];
 
 const STEPS = [
-  ["Gather", "Public posts only. Play Store: 35,000 reviews in a file, of which 9,014 are in scope (Jan 2025 to Nov 2026). App Store: 450 reviews from Apple's public feed for India (about 6 weeks). Reddit: 28 posts from Indian city and household communities, read by hand. Nothing from logged-in Urban Company pages or the app."],
+  ["Gather", "Public posts only. Play Store: 35,000 reviews in a file, of which 9,014 are in scope (Jan 2025 to Nov 2026). App Store: 450 reviews from Apple's public feed for India (about 6 weeks). Reddit: 28 posts from Indian city and household communities, read by hand. Company documents, read by hand: Annual Report FY26, the prospectus, and the Q2 FY27 shareholders' letter and earnings-call transcript. Nothing from logged-in Urban Company pages or the app."],
   ["Clean and protect", "Code removes reviews outside the time range and hides personal details before any AI sees the text."],
   ["Pick fair samples", "Inside each of the 23 months, reviews are shuffled at random. A discovery sample of 13 per month (299 reviews) is used to find themes. A separate counting sample of 65 per month (1,495 reviews) is used to measure them. No review is in both."],
 ];
@@ -54,7 +54,7 @@ const QUESTIONS = [
   ["How do customers describe why they did or did not book again, in their own words?", "Only 56 of 1,494 reviews were found saying anything about it. Of the 73 that say they will leave or go elsewhere, 70 also describe something going wrong. In the interviews, where nothing went wrong: \"It just didn't come up\" and, about the house, \"Papa handles that\"."],
   ["What do they do outside the app?", "Interviews: local providers, neighbours' recommendations, family members who decide about the house, and doing it themselves."],
   ["What separates customers who return from those who do not?", "Interviews (6 people, directional): the two who returned had a reason Urban Company filled, like the same professional every time or a usual person who could not be reached. The four who did not had someone closer for the next need."],
-  ["How do patterns differ by category, city, household type and how they found Urban Company?", "Category, from reviews: job quality is the top theme in each of the four main service categories (cleaning, AC and appliances, salon, plumber and electrician and carpenter). City, household type and how they found Urban Company are not in reviews. The interviews hint at differences (families with one person who decides, versus people living alone or flatmates) but are too few to compare."],
+  ["How do patterns differ by category, city, household type and how they found Urban Company?", "Category, from reviews: job quality is the top theme in each of the four main service categories (cleaning, AC and appliances, salon, plumber and electrician and carpenter). City, household type and how they found Urban Company are not in reviews. The interviews hint at differences (families with one person who decides, versus people living alone or flatmates) but are too few to compare. How they first found Urban Company, from the interviews: a friend's post in a WhatsApp group, an Instagram reel, a Google ad, a Play Store search, an offer banner and a cousin's tip. Each person found it for one specific job, which matches the main finding."],
   ["What unmet needs emerge consistently?", "Customers do not know what else Urban Company does beyond their first job (4 of 6 interviews). Getting the same good professional again comes up in reviews (1.7%) and in interviews."],
 ];
 
@@ -201,6 +201,7 @@ export default function Engine() {
         <li>YouTube comments, Trustpilot and other complaint sites were not collected.</li>
         <li>60% of reviews do not say which service they are about, so category comparisons rest on the other 40%.</li>
         <li>The interviews and survey are small and from my own network.</li>
+        <li>The theme shares include reviews about InstaHelp (about 4% name it), which the metric leaves out of the first booking.</li>
       </ul>
 
       <footer>Student project. Not made by or linked to Urban Company. Code: <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub repository</a>. Prototype built from these findings: <a href="/">Ghar ki List</a>.</footer>
