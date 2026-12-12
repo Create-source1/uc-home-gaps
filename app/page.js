@@ -48,7 +48,7 @@ function summary(areas, lang) {
   return lines.join("\n");
 }
 
-function UCBlock({ uc, city }) {
+function UCBlock({ uc, city, onOpen }) {
   if (!uc) return null;
   const other = city && city.trim() && !/^pune$/i.test(city.trim());
   const cityNote = other ? <p className="muted">This list was checked for Pune. Services may differ in {city.trim()}, so check the app for your city.</p> : null;
@@ -59,7 +59,7 @@ function UCBlock({ uc, city }) {
       <><p>
         <strong>On Urban Company&apos;s public pages:</strong> {uc.listed.map((x) => x.service).join(", ")}.{" "}
         <span className="muted">({r.city || "city not noted"}, checked {r.checked}) </span>
-        {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer">See the public page<span className="muted"> (opens Urban Company&apos;s website)</span></a>}
+        {r.url && <a href={r.url} target="_blank" rel="noopener noreferrer" onClick={() => onOpen && onOpen()}>See the public page<span className="muted"> (opens Urban Company&apos;s website)</span></a>}
       </p>
       {cityNote}</>
     );
@@ -109,10 +109,10 @@ function Triage({ area, household, onLog, city }) {
               <p><strong>Stop and get help if:</strong> {res.guide.stop.replace(/^Stop and call someone if /, "")}</p>
             </div>
           )}
-          {res.uc && <UCBlock uc={res.uc} city={city} />}
+          {res.uc && <UCBlock uc={res.uc} city={city} onOpen={() => onLog({ type: "uc_page_opened", at: new Date().toISOString(), area, from: "answer", route: res.route })} />}
           {res.what_to_say && (
             <p><strong>Something you could say or send (you send it, not this app):</strong><br /><span className="quote">“{res.what_to_say}”</span>{" "}
-              <button className="secondary" onClick={() => navigator.clipboard?.writeText(res.what_to_say)}>Copy</button></p>
+              <button className="secondary" onClick={() => { navigator.clipboard?.writeText(res.what_to_say); onLog({ type: "message_copied", at: new Date().toISOString(), area, route: res.route }); }}>Copy</button></p>
           )}
           <details>
             <summary>How I decided</summary>
@@ -212,7 +212,7 @@ export default function Home() {
               </div>
               <p><strong>{WHO[a.who].en}</strong>{a.name ? `: ${a.name}` : ""}</p>
               {a.evidence && <p className="quote">You said: “{a.evidence}”</p>}
-              {a.gap && <UCBlock uc={a.uc} city={city} />}
+              {a.gap && <UCBlock uc={a.uc} city={city} onOpen={() => addLog({ type: "uc_page_opened", at: new Date().toISOString(), area: a.area, from: "map" })} />}
               <button className="secondary" aria-expanded={open === a.area} onClick={() => setOpen(open === a.area ? "" : a.area)}>
                 {open === a.area ? "Close" : "Something's wrong with this"}
               </button>
@@ -235,7 +235,7 @@ export default function Home() {
           <button className={lang === "en" ? "" : "secondary"} onClick={() => setLang("en")}>English</button>
           <button className={lang === "hi" ? "" : "secondary"} onClick={() => setLang("hi")}>हिंदी</button>
           <pre>{summary(map, lang)}</pre>
-          <button onClick={() => navigator.clipboard?.writeText(summary(map, lang))}>Copy list</button>
+          <button onClick={() => { navigator.clipboard?.writeText(summary(map, lang)); addLog({ type: "list_copied", at: new Date().toISOString(), lang, covered: covered.length, nobody: nobody.length }); }}>Copy list</button>
         </>
       )}
 
