@@ -1,0 +1,34 @@
+:root { --ink:#1b1b1b; --muted:#555; --line:#d6d3cc; --bg:#faf8f4; --card:#fff; --accent:#0b5cad; --ok:#1d6b3a; --warn:#8a4b00; --stop:#a1121a; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size:17px; line-height:1.5; color:var(--ink); background:var(--bg); }
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px 64px; }
+h1 { font-size: 1.7rem; margin: 0 0 4px; }
+h2 { font-size: 1.25rem; margin: 28px 0 8px; }
+h3 { font-size: 1.05rem; margin: 0 0 4px; }
+p { margin: 6px 0; }
+.muted { color: var(--muted); font-size: 0.95rem; }
+.note { background:#fff6e0; border:1px solid #e8d4a2; padding:10px 12px; border-radius:8px; font-size:0.95rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin:10px 0; }
+textarea, input[type=text], select { width:100%; font:inherit; padding:10px; border:1px solid #b9b5ac; border-radius:8px; background:#fff; }
+textarea { min-height: 120px; }
+label { display:block; font-weight:600; margin: 12px 0 4px; }
+button { font:inherit; padding:10px 16px; border-radius:8px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; margin: 8px 8px 0 0; }
+button.secondary { background:#fff; color:var(--accent); }
+button:disabled { opacity: .55; cursor: wait; }
+button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 3px solid #f2a900; outline-offset: 2px; }
+.row { display:flex; gap:10px; align-items:flex-start; }
+.tag { display:inline-block; font-size:0.85rem; font-weight:700; padding:2px 8px; border-radius:99px; border:1px solid currentColor; }
+.tag.covered { color: var(--ok); }
+.tag.gap { color: var(--warn); }
+.quote { font-style: italic; color: var(--muted); }
+.route { font-size:1.2rem; font-weight:800; margin-bottom:4px; }
+.route.safety_now { color: var(--stop); }
+.route.diy, .route.your_person { color: var(--ok); }
+.route.uc_listed, .route.pro_not_listed, .route.watch { color: var(--accent); }
+ol, ul { padding-left: 22px; }
+details { margin-top: 10px; }
+summary { cursor:pointer; font-weight:600; }
+pre { white-space: pre-wrap; background:#f3f1ec; padding:10px; border-radius:8px; font-size:0.85rem; }
+.err { color: var(--stop); font-weight:600; }
+footer { margin-top: 40px; font-size: 0.9rem; color: var(--muted); }
+a { color: var(--accent); }
