@@ -10,6 +10,8 @@ An AI-native prototype for a product management assessment on Urban Company's 90
 3. When something breaks, an AI agent decides the honest next step: do it yourself, call your usual person, it needs a professional (and whether Urban Company lists it), keep watching, or safety first.
 4. You can copy the list, in English or Hindi, to send to your family yourself.
 
+**Free AI model.** Answers come from Google Gemini on the free tier, so the app can be slow or busy at times. The page says so, and every error offers "Try again".
+
 **What it never does.** It does not book, call or message anyone, does not touch any account, and does not scrape Urban Company. It is not made by or linked to Urban Company.
 
 ## How the agent decides
