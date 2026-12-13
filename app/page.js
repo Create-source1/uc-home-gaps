@@ -171,7 +171,7 @@ function Triage({ area, household, onLog, city }) {
             </div>
           )}
           {res.uc && <UCBlock uc={res.uc} city={city} onOpen={() => onLog({ type: "uc_page_opened", at: new Date().toISOString(), area, from: "answer", route: res.route })} />}
-          {res.what_to_say && (
+          {res.what_to_say && res.route !== "uc_listed" && (
             <div className="say">
               <p><strong>Something you could say or send</strong> <span className="muted">(you send it, not this app)</span></p>
               <p className="quote">“{res.what_to_say}”</p>
@@ -318,7 +318,7 @@ export default function Home() {
                   <h3>{areaById[a.area].en}</h3>
                   <span className={`tag ${a.gap ? "gap" : "covered"}`}>{a.gap ? "○ No one yet" : "✓ Covered"}</span>
                 </div>
-                <p><strong>{WHO[a.who].en}</strong>{a.name ? `: ${a.name}` : ""}</p>
+                <p><strong>{WHO[a.who].en}</strong>{a.name ? (a.who === "nobody" ? <span className="muted"> (before: {a.name})</span> : `: ${a.name}`) : ""}</p>
                 {a.evidence && <p className="quote">You said: “{a.evidence}”</p>}
                 {a.gap && <UCBlock uc={a.uc} city={city} onOpen={() => addLog({ type: "uc_page_opened", at: new Date().toISOString(), area: a.area, from: "map" })} />}
                 <button className="secondary" aria-expanded={open === a.area} onClick={() => setOpen(open === a.area ? "" : a.area)}>
