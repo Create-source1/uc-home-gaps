@@ -298,13 +298,13 @@ export default function Home() {
         <button className="big" onClick={makeMap} disabled={busy || (!text.trim() && !image)}>{busy ? "Making your map…" : "Make my home map"}</button>
         {busy && <Waiting what="Reading what you wrote." />}
         <ErrorBox msg={err} onRetry={text.trim() || image ? makeMap : null} />
-        {cleared && !map && <p className="thanks">✓ Everything cleared on this phone.</p>}
+        {cleared && !map && <p className="thanks">✓ Everything cleared on this device.</p>}
       </section>
 
       {map && (
         <section className="panel" key={`map-${resetKey}`}>
           <h2><span className="num">2</span> Your home map</h2>
-          {restored && <p className="note">This is the map you saved on this phone last time. Change what you wrote above and press &quot;Make my home map&quot; to redo it, or use &quot;Clear everything&quot; at the bottom.</p>}
+          {restored && <p className="note">This is the map you saved on this device last time. Change what you wrote above and press &quot;Make my home map&quot; to redo it, or use &quot;Clear everything&quot; at the bottom.</p>}
           <div className="stats">
             <div className="stat covered"><b>{covered.length}</b><span>jobs have someone</span></div>
             <div className="stat gap"><b>{nobody.length}</b><span>have no one</span></div>
@@ -364,14 +364,14 @@ export default function Home() {
 
       <details className="panel testers">
         <summary>For testers: copy my test log</summary>
-        <p className="muted">This stays on your phone until you copy it. It holds what you typed (with numbers removed), what the app answered, and your feedback.</p>
+        <p className="muted">This stays on your device until you copy it. It holds what you typed (with numbers removed), what the app answered, and your feedback.</p>
         <div className="btnrow">
           <CopyButton className="secondary" text={JSON.stringify(log, null, 1)} label={`Copy test log (${log.length} entries)`} />
           {!confirmClear && <button className="secondary danger" onClick={() => setConfirmClear(true)}>Clear everything</button>}
         </div>
         {confirmClear && (
           <div className="confirm" role="alertdialog" aria-label="Clear everything?">
-            <p>This deletes your map, what you typed and your test log from this phone. Copy your test log first if you need it.</p>
+            <p>This deletes your map, what you typed and your test log from this device. Copy your test log first if you need it.</p>
             <div className="btnrow">
               <button className="danger" onClick={clearEverything}>Yes, clear everything</button>
               <button className="secondary" onClick={() => setConfirmClear(false)}>Cancel</button>
