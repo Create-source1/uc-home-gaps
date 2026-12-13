@@ -95,114 +95,159 @@ export default function Engine() {
   }
 
   const max = Math.max(...THEMES.flatMap((t) => [t.play, t.app]));
+  const actKind = (a) => (a.startsWith("Yes") ? "yes" : a.startsWith("Partly") ? "partly" : a === "n/a" ? "na" : "no");
+  const t13max = Math.max(...T13.map(([, b]) => b));
+  const NAV = [["test", "Test it"], ["gather", "Data"], ["themes", "Themes"], ["insights", "Insights"], ["biases", "Biases"], ["quality", "Quality"], ["questions", "Brief's questions"], ["limits", "Limits"]];
 
   return (
     <main className="engine">
-      <p className="muted"><a href="/">← Ghar ki List (the MVP built from these findings)</a></p>
-      <h1>AI Discovery Engine</h1>
-      <p>This workflow analyses user feedback at scale to find out why Urban Company customers do or do not book another service within 90 days. It reads public reviews, finds the themes, counts them fairly, compares the opportunity areas and checks its own quality against labels I made by hand. Code and prompts: <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub repository</a>.</p>
+      <header className="hero ehero">
+        <p className="backlink"><a href="/">← Ghar ki List (the MVP built from these findings)</a></p>
+        <p className="brand">AI Discovery Engine</p>
+        <h1>Why do Urban Company customers book again, or not?</h1>
+        <p className="lead">This workflow analyses user feedback at scale to find out why Urban Company customers do or do not book another service within 90 days. It reads public reviews, finds the themes, counts them fairly, compares the opportunity areas and checks its own quality against labels I made by hand.</p>
+        <div className="estats">
+          <div><b>2,243</b><span>reviews read by the AI</span></div>
+          <div><b>464 → 14</b><span>topics grouped into themes</span></div>
+          <div><b>18 of 20</b><span>main themes matched my hand labels</span></div>
+          <div><b>13 of 3,132</b><span>tags dropped by the quote check</span></div>
+        </div>
+        <a className="ghbtn" href={REPO} target="_blank" rel="noopener noreferrer">Code and prompts on GitHub ↗</a>
+      </header>
 
-      <div className="keybox">
-        <h2>Key insights</h2>
-        <ol>
-          <li><strong>Reviews are about what went wrong in one booking, not about coming back.</strong> Only 56 of 1,494 reviews (about 4%) were found saying anything about booking again or not.</li>
-          <li><strong>The biggest themes are mostly ones a customer-side product cannot fix:</strong> job quality, getting help, price and the professional&apos;s behaviour. The brief rules out changing pricing or how professionals are managed.</li>
-          <li><strong>People who post that they are leaving almost always had something go wrong first:</strong> 70 of 73. Only 4 of 40 &quot;going elsewhere&quot; reviews say they actually used someone else.</li>
-          <li><strong>So reviews cannot see customers who simply never came back.</strong> The interviews looked there. After a good first booking, 13 more home needs came up, and only 1 went to Urban Company.</li>
-        </ol>
-      </div>
+      <nav className="enav" aria-label="Sections">{NAV.map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}</nav>
 
-      <h2>1. Test the workflow</h2>
-      <p>Paste up to 10 reviews, one per line. They go through the same tagging prompt and the same code checks as the full run.</p>
-      <label htmlFor="rv">Reviews (one per line)</label>
-      <textarea id="rv" value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste reviews here, one per line" />
-      <button className="secondary" onClick={() => setText(SAMPLES.join("\n"))}>Use sample text</button>
-      <button onClick={run} disabled={busy || !text.trim()}>{busy ? "Tagging…" : "Run the engine"}</button>
-      {err && <p className="err" role="alert">{err}</p>}
-      {res && (
-        <div aria-live="polite">
-          {res.map((r) => (
-            <div className="card" key={r.id}>
-              <p className="muted">{r.id}: {r.text}</p>
-              <table className="tbl">
-                <thead><tr><th>Theme</th><th>Sentiment</th><th>Service category</th><th>Quote</th><th>Quote found in the review?</th></tr></thead>
-                <tbody>
-                  {r.topics.map((t, i) => (
-                    <tr key={i}>
-                      <td>{t.theme}. {t.themeName}{!t.valid && " (invalid, dropped)"}</td>
-                      <td>{t.sentiment}</td>
-                      <td>{t.category.replace(/_/g, " ")}</td>
-                      <td className="quote">{t.quote || "—"}</td>
-                      <td>{t.quoteFound === null ? "n/a" : t.quoteFound ? "✓ Yes" : "✗ No (dropped)"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+      <section className="panel">
+        <h2><span className="num">★</span> Key insights</h2>
+        <div className="insights">
+          <div className="insight"><b>56 of 1,494</b><p><strong>Reviews are about what went wrong in one booking, not about coming back.</strong> Only 56 of 1,494 reviews (about 4%) were found saying anything about booking again or not.</p></div>
+          <div className="insight"><b>Top 4 themes</b><p><strong>The biggest themes are mostly ones a customer-side product cannot fix:</strong> job quality, getting help, price and the professional&apos;s behaviour. The brief rules out changing pricing or how professionals are managed.</p></div>
+          <div className="insight"><b>70 of 73</b><p><strong>People who post that they are leaving almost always had something go wrong first:</strong> 70 of 73. Only 4 of 40 &quot;going elsewhere&quot; reviews say they actually used someone else.</p></div>
+          <div className="insight hot"><b>1 of 13</b><p><strong>So reviews cannot see customers who simply never came back.</strong> The interviews looked there. After a good first booking, 13 more home needs came up, and only 1 went to Urban Company.</p></div>
+        </div>
+      </section>
+
+      <section className="panel" id="test">
+        <h2><span className="num">1</span> Test the workflow</h2>
+        <p className="muted">Paste up to 10 reviews, one per line. They go through the same tagging prompt and the same code checks as the full run.</p>
+        <label htmlFor="rv">Reviews (one per line)</label>
+        <textarea id="rv" value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste reviews here, one per line" />
+        <div className="btnrow">
+          <button className="secondary" onClick={() => setText(SAMPLES.join("\n"))}>Use sample text</button>
+          <button onClick={run} disabled={busy || !text.trim()}>{busy ? "Tagging…" : "Run the engine"}</button>
+        </div>
+        {busy && <p className="waiting" role="status"><span className="spinner" aria-hidden="true" /> Tagging with the free AI model. This can take 10 to 30 seconds.</p>}
+        {err && <div className="errbox" role="alert"><p>{err}</p></div>}
+        {res && (
+          <div aria-live="polite">
+            {res.map((r) => (
+              <div className="card result" key={r.id}>
+                <p className="muted">{r.id}: {r.text}</p>
+                <div className="tblwrap"><table className="tbl">
+                  <thead><tr><th>Theme</th><th>Sentiment</th><th>Service category</th><th>Quote</th><th>Quote found in the review?</th></tr></thead>
+                  <tbody>
+                    {r.topics.map((t, i) => (
+                      <tr key={i}>
+                        <td><strong>{t.theme}. {t.themeName}</strong>{!t.valid && " (invalid, dropped)"}</td>
+                        <td><span className={`sent ${t.sentiment}`}>{t.sentiment}</span></td>
+                        <td>{t.category.replace(/_/g, " ")}</td>
+                        <td className="quote">{t.quote || "—"}</td>
+                        <td className={t.quoteFound ? "okcell" : "badcell"}>{t.quoteFound === null ? "n/a" : t.quoteFound ? "✓ Yes" : "✗ No (dropped)"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table></div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="panel" id="gather">
+        <h2><span className="num">2</span> How the workflow gathers and analyses data</h2>
+        <ol className="flow">{STEPS.map(([h, b], i) => <li key={h}><span className="fnum">{i + 1}</span><div><strong>{h}</strong><p>{b}</p></div></li>)}</ol>
+      </section>
+
+      <section className="panel" id="themes">
+        <h2><span className="num">3</span> How themes are identified</h2>
+        <ol className="flow">{THEME_STEPS.map(([h, b], i) => <li key={h} className={i === 1 ? "human" : ""}><span className="fnum">{i + 1}</span><div><strong>{h}</strong>{i === 1 && <span className="pill">person</span>}{i === 3 && <span className="pill code">code</span>}<p>{b}</p></div></li>)}</ol>
+      </section>
+
+      <section className="panel" id="insights">
+        <h2><span className="num">4</span> How insights are generated: opportunity areas, quantified and compared</h2>
+        <p className="muted">Share of reviews that mention each theme. <span className="key play">Play Store</span>: 1,494 reviews, adjusted so each month counts as much as its real number of reviews. <span className="key app">App Store</span>: 450 reviews over about 6 weeks. One review can mention more than one theme. The AI misses some second themes, so read these as &quot;at least&quot;. <strong>Can act</strong> is my judgement of whether a product on the customer&apos;s side could do anything about the theme, within the brief&apos;s rules.</p>
+        <div className="themes">
+          {THEMES.map((t) => (
+            <div className={`themeblock ${t.n === 13 ? "focus" : ""}`} key={t.n}>
+              <div className="themehead"><strong>{t.name}</strong><span className={`actchip ${actKind(t.act)}`}>Can act: {t.act}</span></div>
+              <Bar value={t.play} max={max} label="Play Store" kind="play" />
+              <Bar value={t.app} max={max} label="App Store" kind="app" />
             </div>
           ))}
         </div>
-      )}
+        <p className="muted">Both stores rank the main themes in the same order.</p>
 
-      <h2>2. How the workflow gathers and analyses data</h2>
-      <ol className="steps">{STEPS.map(([h, b]) => <li key={h}><strong>{h}.</strong> {b}</li>)}</ol>
-
-      <h2>3. How themes are identified</h2>
-      <ol className="steps">{THEME_STEPS.map(([h, b]) => <li key={h}><strong>{h}.</strong> {b}</li>)}</ol>
-
-      <h2>4. How insights are generated: opportunity areas, quantified and compared</h2>
-      <p className="muted">Share of reviews that mention each theme. <span className="key play">Play Store</span>: 1,494 reviews, adjusted so each month counts as much as its real number of reviews. <span className="key app">App Store</span>: 450 reviews over about 6 weeks. One review can mention more than one theme. The AI misses some second themes, so read these as &quot;at least&quot;. <strong>Can act</strong> is my judgement of whether a product on the customer&apos;s side could do anything about the theme, within the brief&apos;s rules.</p>
-      {THEMES.map((t) => (
-        <div className="themeblock" key={t.n}>
-          <div className="themehead"><strong>{t.name}</strong><span className="act">Can act: {t.act}</span></div>
-          <Bar value={t.play} max={max} label="Play Store" kind="play" />
-          <Bar value={t.app} max={max} label="App Store" kind="app" />
+        <h3 className="subh">Reviews that talk about booking again, other jobs or going elsewhere (170, all read by hand)</h3>
+        <div className="t13">
+          {T13.map(([a, b]) => (
+            <div className="t13row" key={a}>
+              <span className="t13label">{a}</span>
+              <span className="bartrack" aria-hidden="true"><span className="bar t13bar" style={{ width: `${(b / t13max) * 100}%` }} /></span>
+              <span className="barval">{b}</span>
+            </div>
+          ))}
         </div>
-      ))}
-      <p className="muted">Both stores rank the main themes in the same order.</p>
+      </section>
 
-      <h3>Reviews that talk about booking again, other jobs or going elsewhere (170, all read by hand)</h3>
-      <table className="tbl">
-        <thead><tr><th>What the review says</th><th>Reviews</th></tr></thead>
-        <tbody>{T13.map(([a, b]) => <tr key={a}><td>{a}</td><td>{b}</td></tr>)}</tbody>
-      </table>
+      <section className="panel" id="biases">
+        <h2><span className="num">5</span> How the workflow accounts for both biases</h2>
+        <div className="grid2 biasgrid">
+          <div className="card bias">
+            <p className="biasicon" aria-hidden="true">📣</p>
+            <h3>Public posts over-represent people who had a bad experience</h3>
+            <p>In the 9,014 in-scope Play Store reviews, 48.6% are 1-star and 36.4% are 5-star. So the samples are picked at random inside each month, not by rating; good experiences are counted as themes too; and the counts are adjusted by month size. Reviews are used to show what goes wrong for people who post, not to explain why most customers do not return.</p>
+          </div>
+          <div className="card bias">
+            <p className="biasicon" aria-hidden="true">🤫</p>
+            <h3>Customers who simply never came back leave no trace</h3>
+            <p>No review can show them, so I reached them directly: a short survey (13 responses, 9 eligible) and 6 interviews with people whose first booking went well (2 booked again within 90 days, 4 did not). Their next home needs went to a parent&apos;s electrician, a diary of numbers, a neighbour&apos;s recommendation or YouTube. Both groups are small and from my own network, so they show a direction, not a measurement.</p>
+          </div>
+        </div>
+      </section>
 
-      <h2>5. How the workflow accounts for both biases</h2>
-      <div className="card">
-        <h3>Public posts over-represent people who had a bad experience</h3>
-        <p>In the 9,014 in-scope Play Store reviews, 48.6% are 1-star and 36.4% are 5-star. So the samples are picked at random inside each month, not by rating; good experiences are counted as themes too; and the counts are adjusted by month size. Reviews are used to show what goes wrong for people who post, not to explain why most customers do not return.</p>
-      </div>
-      <div className="card">
-        <h3>Customers who simply never came back leave no trace</h3>
-        <p>No review can show them, so I reached them directly: a short survey (13 responses, 9 eligible) and 6 interviews with people whose first booking went well (2 booked again within 90 days, 4 did not). Their next home needs went to a parent&apos;s electrician, a diary of numbers, a neighbour&apos;s recommendation or YouTube. Both groups are small and from my own network, so they show a direction, not a measurement.</p>
-      </div>
+      <section className="panel" id="quality">
+        <h2><span className="num">6</span> How I validated the quality of the insights</h2>
+        <div className="qstats">
+          <div><b>18 of 20</b><span>main theme matched (Play Store 13 of 14, App Store 3 of 3, Reddit 2 of 3)</span></div>
+          <div><b>9 of 20</b><span>exactly the same themes</span></div>
+          <div><b>15, 15, 16</b><span>of 17 matched across three runs</span></div>
+        </div>
+        <div className="qlist">
+          <div><h4>Golden set: 20 items I labelled by hand before seeing any AI output</h4><p>The AI found my main theme in 18 of 20 (Play Store 13 of 14, App Store 3 of 3, Reddit 2 of 3). With only 20 items, the true rate is likely between about 70% and 97%.</p></div>
+          <div><h4>Full agreement</h4><p>Exactly the same themes as mine in 9 of 20. It found 25 of my 35 labels, because it gives fewer themes per review than a person does.</p></div>
+          <div><h4>Same answer each time?</h4><p>Three full runs on the same 17 items scored 15, 15 and 16. The main theme holds; vague reviews and second themes can change.</p></div>
+          <div><h4>Made-up quotes</h4><p>Checked by code on every tag. First read: all 458 quotes found. Counting sample: 11 of 2,444 tags dropped. App Store: 2 of 688 dropped.</p></div>
+          <div><h4>Where it fails</h4><p>In the golden set it rarely used the smaller themes (felt cheated, cancelled, app errors). One post about feeling cheated was tagged only as price.</p></div>
+          <div><h4>Corrected by a person</h4><p>I relabelled all 170 &quot;booking again or going elsewhere&quot; reviews by hand and changed the AI-assisted draft on 77 of them.</p></div>
+          <div><h4>AI model</h4><p>Gemini 3.5 Flash Lite (free tier). After retries for busy-server errors, 1 of 1,495 counting-sample reviews was still missed.</p></div>
+        </div>
+      </section>
 
-      <h2>6. How I validated the quality of the insights</h2>
-      <table className="tbl">
-        <tbody>
-          <tr><th>Golden set: 20 items I labelled by hand before seeing any AI output</th><td>The AI found my main theme in 18 of 20 (Play Store 13 of 14, App Store 3 of 3, Reddit 2 of 3). With only 20 items, the true rate is likely between about 70% and 97%.</td></tr>
-          <tr><th>Full agreement</th><td>Exactly the same themes as mine in 9 of 20. It found 25 of my 35 labels, because it gives fewer themes per review than a person does.</td></tr>
-          <tr><th>Same answer each time?</th><td>Three full runs on the same 17 items scored 15, 15 and 16. The main theme holds; vague reviews and second themes can change.</td></tr>
-          <tr><th>Made-up quotes</th><td>Checked by code on every tag. First read: all 458 quotes found. Counting sample: 11 of 2,444 tags dropped. App Store: 2 of 688 dropped.</td></tr>
-          <tr><th>Where it fails</th><td>In the golden set it rarely used the smaller themes (felt cheated, cancelled, app errors). One post about feeling cheated was tagged only as price.</td></tr>
-          <tr><th>Corrected by a person</th><td>I relabelled all 170 &quot;booking again or going elsewhere&quot; reviews by hand and changed the AI-assisted draft on 77 of them.</td></tr>
-          <tr><th>AI model</th><td>Gemini 3.5 Flash Lite (free tier). After retries for busy-server errors, 1 of 1,495 counting-sample reviews was still missed.</td></tr>
-        </tbody>
-      </table>
+      <section className="panel" id="questions">
+        <h2><span className="num">7</span> The brief&apos;s questions: what the engine could and could not answer</h2>
+        <div className="qcards">{QUESTIONS.map(([q, a], i) => <div className="qcard" key={q}><span className="qn">Q{i + 1}</span><h4>{q}</h4><p>{a}</p></div>)}</div>
+      </section>
 
-      <h2>7. The brief&apos;s questions: what the engine could and could not answer</h2>
-      <table className="tbl">
-        <thead><tr><th>Question</th><th>What we found, and from where</th></tr></thead>
-        <tbody>{QUESTIONS.map(([q, a]) => <tr key={q}><th>{q}</th><td>{a}</td></tr>)}</tbody>
-      </table>
-
-      <h2>8. Limits</h2>
-      <ul>
-        <li>Mostly Play Store. The App Store covers about 6 weeks. Reddit (28 posts) was read by hand, not tagged by the AI.</li>
-        <li>YouTube comments, Trustpilot and other complaint sites were not collected.</li>
-        <li>60% of reviews do not say which service they are about, so category comparisons rest on the other 40%.</li>
-        <li>The interviews and survey are small and from my own network.</li>
-        <li>The theme shares include reviews about InstaHelp (about 4% name it), which the metric leaves out of the first booking.</li>
-      </ul>
+      <section className="panel limits" id="limits">
+        <h2><span className="num">8</span> Limits</h2>
+        <ul>
+          <li>Mostly Play Store. The App Store covers about 6 weeks. Reddit (28 posts) was read by hand, not tagged by the AI.</li>
+          <li>YouTube comments, Trustpilot and other complaint sites were not collected.</li>
+          <li>60% of reviews do not say which service they are about, so category comparisons rest on the other 40%.</li>
+          <li>The interviews and survey are small and from my own network.</li>
+          <li>The theme shares include reviews about InstaHelp (about 4% name it), which the metric leaves out of the first booking.</li>
+        </ul>
+      </section>
 
       <footer>Student project. Not made by or linked to Urban Company. Code: <a href={REPO} target="_blank" rel="noopener noreferrer">GitHub repository</a>. Prototype built from these findings: <a href="/">Ghar ki List</a>.</footer>
     </main>
